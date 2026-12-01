@@ -1,0 +1,5 @@
+trade_id,product,start_date,maturity_date,fx_spot,rec_currency,rec_notional,rec_rate_type,rec_fixed_rate,rec_index,rec_spread,rec_frequency,rec_day_count,rec_discount_curve,rec_forecast_curve,rec_principal_exchange,pay_currency,pay_notional,pay_rate_type,pay_fixed_rate,pay_index,pay_spread,pay_frequency,pay_day_count,pay_discount_curve,pay_forecast_curve,pay_principal_exchange
+T-OIS-1,OIS,2026-12-02,2029-12-03,1,USD,10000000,Fixed,0.0385,,,Annual,Act/360,USD-SOFR,,No,USD,10000000,Float,,SOFR,0,Annual,Act/360,USD-SOFR,USD-SOFR,No
+T-IRS-1,IRS,2026-12-02,2031-12-02,1,USD,5000000,Float,,TERM3M,0.0010,Quarterly,Act/360,USD-SOFR,USD-TERM3M,No,USD,5000000,Fixed,0.0390,,,SemiAnnual,30/360,USD-SOFR,,No
+T-CCS-1,CCS,2026-12-02,2030-12-02,1.08,EUR,9000000,Fixed,0.0230,,,Annual,Act/360,EUR-XCCY,,Yes,USD,9720000,Float,,SOFR,0,Quarterly,Act/360,USD-SOFR,USD-SOFR,Yes
+T-OIS-RUN,OIS,2026-10-15,2028-10-16,,USD,2000000,Float,,SOFR,0,Annual,Act/360,USD-SOFR,USD-SOFR,No,USD,2000000,Fixed,0.0400,,,Annual,Act/360,USD-SOFR,,No

@@ -1,0 +1,5 @@
+curve,currency,curve_type,day_count,discount_curve,base_curve,quote_type,interpolation
+USD-SOFR,USD,SingleCurve,Act/360,,,,Linear
+USD-TERM3M,USD,MultiCurve,Act/360,USD-SOFR,,,Linear
+EUR-ESTR,EUR,SingleCurve,Act/360,,,,Linear
+EUR-XCCY,EUR,CrossCurrency,Act/360,,USD-SOFR,Fixed,Linear

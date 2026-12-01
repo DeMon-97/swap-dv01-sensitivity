@@ -1,0 +1,25 @@
+# Streamlit settings for the DV01 workbench (light theme, local only).
+# Streamlit reads .streamlit/config.toml from the CURRENT WORKING DIRECTORY. app/main.py copies
+# these theme values in at start-up as a fallback, so `cd mvp && streamlit run app/main.py`
+# looks the same as `cd mvp/app && streamlit run main.py`.
+
+[theme]
+base = "light"
+primaryColor = "#1F5AA6"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#1B2430"
+font = "sans serif"
+
+[server]
+port = 8501
+address = "localhost"       # local only; also stops Streamlit looking up the public IP.
+                            # Docker needs --server.address 0.0.0.0 on the command line.
+headless = true
+maxUploadSize = 50          # MB
+
+[browser]
+gatherUsageStats = false    # no external services: Streamlit's telemetry is switched off
+
+[client]
+toolbarMode = "minimal"

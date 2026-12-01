@@ -1,0 +1,16 @@
+valuation_date,curve,instrument,tenor,settle_days,rate,rate_form,coupon_frequency,day_count
+2026-06-15,MIBOR-ON,Deposit,ON,0,0.0568,Annual,,Act/365
+2026-06-15,MIBOR-ON,OIS,1M,1,0.056867,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,2M,1,0.056934,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,3M,1,0.057002,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,6M,1,0.057205,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,9M,1,0.05741,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,12M,1,0.057612,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,18M,1,0.05801,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,2Y,1,0.058392,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,3Y,1,0.059092,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,4Y,1,0.059699,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,5Y,1,0.060216,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,7Y,1,0.061017,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,10Y,1,0.061802,Annual,SemiAnnual,
+2026-06-15,MIBOR-ON,OIS,15Y,1,0.06251,Annual,SemiAnnual,

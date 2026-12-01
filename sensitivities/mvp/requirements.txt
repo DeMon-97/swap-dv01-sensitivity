@@ -1,0 +1,28 @@
+# -----------------------------------------------------------------------------
+# Swap DV01 MVP - runtime dependencies (pinned).
+#
+# Requires Python 3.12 or newer (jax, jaxlib and numpy below need >= 3.12).
+#
+# jax/jaxlib/numpy/pandas/openpyxl match the versions in the project's research
+# venv (.venv), where the engine was validated. streamlit/plotly/pytest are
+# recent stable releases. QuantLib is deliberately NOT listed: it is only used
+# by the research/validation code, never by the app.
+#
+# Install with:  python -m pip install -r requirements.txt
+# -----------------------------------------------------------------------------
+
+# Numerical engine (AAD bucketed DV01)
+jax==0.12.1
+jaxlib==0.12.1
+numpy==2.5.5
+
+# Data handling and Excel export
+pandas==3.1.1
+openpyxl==3.1.5
+
+# Web UI and charts
+streamlit==1.67.0
+plotly==7.1.0
+
+# Tests (lets testers run the parity check: python -m pytest tests)
+pytest==9.2.0

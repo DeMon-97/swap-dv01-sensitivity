@@ -1,0 +1,11 @@
+valuation_date,curve,instrument,tenor,settle_days,rate,rate_form,coupon_frequency,day_count
+2026-11-30,SOFR,Deposit,ON,0,0.043,Annual,,Act/360
+2026-11-30,SOFR,OIS,1M,2,0.0428,Annual,Annual,
+2026-11-30,SOFR,OIS,3M,2,0.0422,Annual,Annual,
+2026-11-30,SOFR,OIS,6M,2,0.041,Annual,Annual,
+2026-11-30,SOFR,OIS,1Y,2,0.039,Annual,Annual,
+2026-11-30,SOFR,OIS,2Y,2,0.0365,Annual,Annual,
+2026-11-30,SOFR,OIS,3Y,2,0.0355,Annual,Annual,
+2026-11-30,SOFR,OIS,5Y,2,0.0352,Annual,Annual,
+2026-11-30,SOFR,OIS,7Y,2,0.0356,Annual,Annual,
+2026-11-30,SOFR,OIS,10Y,2,0.0365,Annual,Annual,

@@ -1,0 +1,31 @@
+# -----------------------------------------------------------------------------
+# Files kept OUT of the Docker image build context.
+# Main goals: never bake local trade data or feedback into an image, and keep
+# the image small.
+# -----------------------------------------------------------------------------
+
+# Local virtual environment created by run.sh / run.ps1
+.venv/
+venv/
+
+# Python / test caches
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data and tester feedback must never be copied into an image
+local_data/
+app/feedback/
+
+# Packaging files not needed inside the image
+Dockerfile
+.dockerignore
+docker-compose.yml
+run.sh
+run.ps1
+
+# OS / editor clutter
+.DS_Store
+.vscode/
+.idea/

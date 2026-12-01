@@ -18,3 +18,13 @@ sensitivities/cache/
 /demo_config.py
 /demo_support.py
 /requirements.txt
+
+# MVP product folder: track everything (code, demo books, templates, packaging, guides)...
+!sensitivities/mvp/**
+# ...except private data and generated clutter
+sensitivities/mvp/local_data/
+sensitivities/mvp/app/feedback/
+sensitivities/mvp/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.DS_Store

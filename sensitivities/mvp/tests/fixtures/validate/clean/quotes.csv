@@ -1,0 +1,13 @@
+valuation_date,curve,instrument,tenor,settle_days,rate,rate_form,coupon_frequency,day_count
+2026-11-30,USD-SOFR,Deposit,ON,0,0.0430,Annual,,Act/360
+2026-11-30,USD-SOFR,OIS,1Y,2,0.0410,Annual,Annual,
+2026-11-30,USD-SOFR,OIS,2Y,2,0.0390,Annual,Annual,
+2026-11-30,USD-SOFR,OIS,5Y,2,0.0370,Annual,Annual,
+2026-11-30,USD-TERM3M,Deposit,3M,2,0.0445,Annual,,Act/360
+2026-11-30,USD-TERM3M,IRS,2Y,2,0.0405,SemiAnnual,Quarterly,
+2026-11-30,USD-TERM3M,IRS,5Y,2,0.0385,SemiAnnual,Quarterly,
+2026-11-30,EUR-ESTR,Deposit,ON,0,0.0200,Annual,,Act/360
+2026-11-30,EUR-ESTR,OIS,1Y,2,0.0195,Annual,Annual,
+2026-11-30,EUR-ESTR,OIS,5Y,2,0.0210,Annual,Annual,
+2026-11-30,EUR-XCCY,CCS,1Y,2,0.0180,Annual,Quarterly,
+2026-11-30,EUR-XCCY,CCS,5Y,2,0.0195,Annual,Quarterly,

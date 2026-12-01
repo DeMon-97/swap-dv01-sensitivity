@@ -1,0 +1,21 @@
+# -----------------------------------------------------------------------------
+# Swap DV01 MVP - Docker Compose (optional way to run; see README.md).
+#
+# Start:  docker compose up --build      (from the mvp/ folder)
+# Open:   http://localhost:8501
+# Stop:   Ctrl+C, then  docker compose down
+#
+# - The port is bound to 127.0.0.1 only: the app is reachable from this
+#   computer, not from other machines on the network.
+# - Feedback is written to ./app/feedback on this computer (a bind mount), so
+#   it survives restarts and is easy to find and email.
+# -----------------------------------------------------------------------------
+services:
+  dv01:
+    build: .
+    image: swap-dv01-mvp:local
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./app/feedback:/app/app/feedback
+    restart: unless-stopped

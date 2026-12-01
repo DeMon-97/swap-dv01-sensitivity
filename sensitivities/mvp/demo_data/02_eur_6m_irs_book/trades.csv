@@ -1,0 +1,6 @@
+trade_id,product,start_date,maturity_date,fx_spot,rec_currency,rec_notional,rec_rate_type,rec_fixed_rate,rec_index,rec_spread,rec_frequency,rec_day_count,rec_discount_curve,rec_forecast_curve,rec_principal_exchange,pay_currency,pay_notional,pay_rate_type,pay_fixed_rate,pay_index,pay_spread,pay_frequency,pay_day_count,pay_discount_curve,pay_forecast_curve,pay_principal_exchange
+EUR-IRS6M-2Y-001,IRS,2026-06-17,2028-06-17,1.0,EUR,25000000,Float,,EURIBOR6M,0.0,SemiAnnual,Act/360,ESTR-ON,EUR-6M,No,EUR,25000000,Fixed,0.023384,,,Annual,30/360,ESTR-ON,,No
+EUR-IRS6M-5Y-002,IRS,2026-06-17,2031-06-17,1.0,EUR,10000000,Fixed,0.024183,,,Annual,30/360,ESTR-ON,,No,EUR,10000000,Float,,EURIBOR6M,0.0,SemiAnnual,Act/360,ESTR-ON,EUR-6M,No
+EUR-IRS6M-7Y-003,IRS,2026-06-17,2033-06-17,1.0,EUR,15000000,Float,,EURIBOR6M,0.0,SemiAnnual,Act/360,ESTR-ON,EUR-6M,No,EUR,15000000,Fixed,0.024575,,,Annual,30/360,ESTR-ON,,No
+EUR-IRS6M-6Mx10Y-004,IRS,2026-12-17,2036-12-17,1.0,EUR,20000000,Fixed,0.025161,,,Annual,30/360,ESTR-ON,,No,EUR,20000000,Float,,EURIBOR6M,0.0,SemiAnnual,Act/360,ESTR-ON,EUR-6M,No
+EUR-IRS6M-20Y-005,IRS,2026-06-17,2046-06-17,1.0,EUR,5000000,Float,,EURIBOR6M,0.0,SemiAnnual,Act/360,ESTR-ON,EUR-6M,No,EUR,5000000,Fixed,0.025624,,,Annual,30/360,ESTR-ON,,No

@@ -1,0 +1,3 @@
+curve,currency,curve_type,day_count,discount_curve,base_curve,quote_type,interpolation
+ESTR-ON,EUR,SingleCurve,Act/360,,,,Linear
+EUR-6M,EUR,MultiCurve,Act/360,ESTR-ON,,,Linear

@@ -1,0 +1,6 @@
+trade_id,product,start_date,maturity_date,fx_spot,rec_currency,rec_notional,rec_rate_type,rec_fixed_rate,rec_index,rec_spread,rec_frequency,rec_day_count,rec_discount_curve,rec_forecast_curve,rec_principal_exchange,pay_currency,pay_notional,pay_rate_type,pay_fixed_rate,pay_index,pay_spread,pay_frequency,pay_day_count,pay_discount_curve,pay_forecast_curve,pay_principal_exchange
+INR-OIS-1Y-001,OIS,2026-06-16,2027-06-16,1.0,INR,500000000,Float,,MIBOR,0.0,SemiAnnual,Act/365,MIBOR-ON,MIBOR-ON,No,INR,500000000,Fixed,0.056811,,,SemiAnnual,Act/365,MIBOR-ON,,No
+INR-OIS-2Y-002,OIS,2026-06-16,2028-06-16,1.0,INR,1000000000,Fixed,0.058392,,,SemiAnnual,Act/365,MIBOR-ON,,No,INR,1000000000,Float,,MIBOR,0.0,SemiAnnual,Act/365,MIBOR-ON,MIBOR-ON,No
+INR-OIS-3Y-003,OIS,2026-06-16,2029-06-16,1.0,INR,750000000,Float,,MIBOR,0.0,SemiAnnual,Act/365,MIBOR-ON,MIBOR-ON,No,INR,750000000,Fixed,0.059092,,,SemiAnnual,Act/365,MIBOR-ON,,No
+INR-OIS-5Y-004,OIS,2026-06-16,2031-06-16,1.0,INR,2000000000,Fixed,0.060216,,,SemiAnnual,Act/365,MIBOR-ON,,No,INR,2000000000,Float,,MIBOR,0.0,SemiAnnual,Act/365,MIBOR-ON,MIBOR-ON,No
+INR-OIS-10Y-005,OIS,2026-06-16,2036-06-16,1.0,INR,500000000,Float,,MIBOR,0.0,SemiAnnual,Act/365,MIBOR-ON,MIBOR-ON,No,INR,500000000,Fixed,0.061802,,,SemiAnnual,Act/365,MIBOR-ON,,No

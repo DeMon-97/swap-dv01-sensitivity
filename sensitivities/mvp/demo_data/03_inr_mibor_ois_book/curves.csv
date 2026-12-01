@@ -1,0 +1,2 @@
+curve,currency,curve_type,day_count,discount_curve,base_curve,quote_type,interpolation
+MIBOR-ON,INR,SingleCurve,Act/365,,,,Linear

@@ -1,0 +1,2 @@
+trade_id,product,start_date,maturity_date,fx_spot,rec_currency,rec_notional,rec_rate_type,rec_fixed_rate,rec_index,rec_spread,rec_frequency,rec_day_count,rec_discount_curve,rec_forecast_curve,rec_principal_exchange,pay_currency,pay_notional,pay_rate_type,pay_fixed_rate,pay_index,pay_spread,pay_frequency,pay_day_count,pay_discount_curve,pay_forecast_curve,pay_principal_exchange
+#MY-TRADE-001,OIS,2026-06-17,2031-06-17,1.0,USD,10000000,Float,,SOFR,0.0,Annual,Act/360,SOFR-ON,SOFR-ON,No,USD,10000000,Fixed,0.0375,,,Annual,Act/360,SOFR-ON,,No

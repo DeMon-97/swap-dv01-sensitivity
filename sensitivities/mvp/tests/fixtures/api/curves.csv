@@ -1,0 +1,2 @@
+curve,currency,curve_type,day_count,discount_curve,base_curve,quote_type,interpolation
+SOFR,USD,SingleCurve,Act/360,,,,Linear

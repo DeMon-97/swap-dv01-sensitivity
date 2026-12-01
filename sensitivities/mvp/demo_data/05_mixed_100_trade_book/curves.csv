@@ -1,0 +1,6 @@
+curve,currency,curve_type,day_count,discount_curve,base_curve,quote_type,interpolation
+SOFR-ON,USD,SingleCurve,Act/360,,,,Linear
+ESTR-ON,EUR,SingleCurve,Act/360,,,,Linear
+EUR-6M,EUR,MultiCurve,Act/360,ESTR-ON,,,Linear
+MIBOR-ON,INR,SingleCurve,Act/365,,,,Linear
+INR-XCCY-USD,INR,CrossCurrency,Act/365,,SOFR-ON,Fixed,Linear
