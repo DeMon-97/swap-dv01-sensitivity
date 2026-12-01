@@ -1,0 +1,20 @@
+# Code-only repository: ignore every file, then allow source code and dependency lists.
+# Documents, workbooks, notes, reports, outputs and reference data stay local.
+*
+!*/
+!*.py
+!requirements.txt
+!.gitignore
+
+# Never track these, even if they contain .py files
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+sensitivities/cache/
+/untitled.py
+
+# Original project files (not created in this work) stay out of git
+/ValuationModel-SEP-01.py
+/demo_config.py
+/demo_support.py
+/requirements.txt
