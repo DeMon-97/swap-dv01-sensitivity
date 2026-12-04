@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swap Risk Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="band">
+  <div class="band-inner">
+    <div class="brand">
+      <span class="brand-name">Swap Risk Workbench</span>
+      <span class="brand-sub" id="bookline">Value a swap book and see its rate risk</span>
+    </div>
+    <a class="btn btn-ghost" id="download" href="#" hidden>Download Excel</a>
+  </div>
+  <nav class="axis" role="tablist" aria-label="Sections">
+    <button role="tab" class="tick" data-tab="data" aria-selected="true">Data</button>
+    <button role="tab" class="tick" data-tab="curves" aria-selected="false" disabled>Curves</button>
+    <button role="tab" class="tick" data-tab="valuation" aria-selected="false" disabled>Valuation</button>
+    <button role="tab" class="tick" data-tab="risk" aria-selected="false" disabled>Risk</button>
+  </nav>
+</header>
+
+<main>
+  <!-- DATA ------------------------------------------------------------------>
+  <section class="panel" id="tab-data" role="tabpanel">
+    <h1 class="title">Choose a book to value</h1>
+    <p class="lede">Try one of the demo books, or upload your own swaps and market data as CSV files.</p>
+
+    <div class="split">
+      <div class="col">
+        <h2 class="h2">Demo books</h2>
+        <p class="note">Illustrative market data, not real quotes.</p>
+        <ul class="demos" id="demos" role="listbox" aria-label="Demo books"></ul>
+        <button class="btn btn-primary" id="run-demo" disabled>Value demo book</button>
+      </div>
+
+      <div class="col">
+        <h2 class="h2">Your files</h2>
+        <p class="note">Drop the CSV files from your templates. Files stay on this computer.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".csv,text/csv" multiple>
+          <span class="drop-main">Drop CSV files here</span>
+          <span class="drop-sub">or click to choose them</span>
+        </label>
+        <ul class="filecheck" id="filecheck"></ul>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="run-upload" disabled>Value my files</button>
+          <a class="link" href="/api/templates">Download blank templates</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status" aria-live="polite"></div>
+    <div id="issues"></div>
+  </section>
+
+  <!-- CURVES ---------------------------------------------------------------->
+  <section class="panel" id="tab-curves" role="tabpanel" hidden>
+    <h1 class="title">How the curves are built</h1>
+    <p class="lede" id="curves-lede"></p>
+    <div class="curves-layout">
+      <ul class="curve-list" id="curve-list" aria-label="Curves"></ul>
+      <div class="curve-main">
+        <div class="curve-head" id="curve-head"></div>
+        <div class="chart" id="curve-chart"></div>
+        <div class="table-wrap"><table class="grid" id="pillar-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUATION ------------------------------------------------------------->
+  <section class="panel" id="tab-valuation" role="tabpanel" hidden>
+    <h1 class="title">Value of each swap today</h1>
+    <p class="lede">Net present value in the trade's reporting currency: what you receive minus what you pay.</p>
+    <div class="totals" id="totals"></div>
+    <div class="toolbar">
+      <input type="search" id="trade-filter" class="search" placeholder="Filter trades" aria-label="Filter trades">
+    </div>
+    <div class="table-wrap tall"><table class="grid" id="npv-table"></table></div>
+  </section>
+
+  <!-- RISK ------------------------------------------------------------------>
+  <section class="panel" id="tab-risk" role="tabpanel" hidden>
+    <h1 class="title">Sensitivity to market moves</h1>
+    <p class="lede" id="risk-lede"></p>
+    <div class="toolbar">
+      <div class="seg" id="ccy-seg" role="radiogroup" aria-label="Currency"></div>
+      <div class="seg" id="view-seg" role="radiogroup" aria-label="View">
+        <button role="radio" data-view="trade" aria-checked="true">By trade</button>
+        <button role="radio" data-view="ladder" aria-checked="false">Tenor ladder</button>
+        <button role="radio" data-view="heat" aria-checked="false">Heatmap</button>
+        <button role="radio" data-view="chart" aria-checked="false">Chart</button>
+      </div>
+      <select id="trade-pick" class="select" aria-label="Trade" hidden></select>
+    </div>
+    <div id="risk-body"></div>
+  </section>
+
+  <aside class="proof" id="proof" hidden></aside>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -76,17 +76,15 @@ if [[ "$SETUP_ONLY" == 1 ]]; then
 fi
 
 # --- 4. Start the app --------------------------------------------------------
-[[ -f app/main.py ]] || fail "app/main.py not found - is this the complete mvp folder?"
-mkdir -p app/feedback
+[[ -f web/server.py ]] || fail "web/server.py not found - is this the complete mvp folder?"
 
 URL="http://localhost:$PORT"
 say "Starting the app at $URL  (press Ctrl+C to stop)"
 
 # Open the browser once the app answers its health check (gives up after 60 s).
-# Done here because headless mode (below) stops Streamlit opening it itself.
 (
     for _ in $(seq 1 60); do
-        if "$VPY" -c "import urllib.request; urllib.request.urlopen('$URL/_stcore/health', timeout=1)" >/dev/null 2>&1; then
+        if "$VPY" -c "import urllib.request; urllib.request.urlopen('$URL/healthz', timeout=1)" >/dev/null 2>&1; then
             if command -v open >/dev/null 2>&1; then open "$URL"
             elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL" >/dev/null 2>&1
             fi
@@ -96,12 +94,5 @@ say "Starting the app at $URL  (press Ctrl+C to stop)"
     done
 ) &
 
-# --server.address=127.0.0.1: only this computer can reach the app.
-# --server.headless=true: skips Streamlit's first-run "enter your email" prompt,
-#   which would otherwise block start-up.
-# gatherUsageStats=false: Streamlit sends no usage telemetry.
-exec "$VPY" -m streamlit run app/main.py \
-    --server.address=127.0.0.1 \
-    --server.port="$PORT" \
-    --server.headless=true \
-    --browser.gatherUsageStats=false
+# --host 127.0.0.1: only this computer can reach the app.
+exec "$VPY" -m uvicorn web.server:app --host 127.0.0.1 --port "$PORT"

@@ -86,8 +86,7 @@ if ($SetupOnly) {
 }
 
 # --- 4. Start the app --------------------------------------------------------
-if (-not (Test-Path 'app\main.py')) { Fail 'app\main.py not found - is this the complete mvp folder?' }
-New-Item -ItemType Directory -Force -Path 'app\feedback' | Out-Null
+if (-not (Test-Path 'web\server.py')) { Fail 'web\server.py not found - is this the complete mvp folder?' }
 
 $Url = "http://localhost:$Port"
 Say "Starting the app at $Url  (press Ctrl+C to stop)"
@@ -98,7 +97,7 @@ Start-Job -ArgumentList $Url -ScriptBlock {
     param($u)
     for ($i = 0; $i -lt 60; $i++) {
         try {
-            Invoke-WebRequest -Uri "$u/_stcore/health" -UseBasicParsing -TimeoutSec 1 | Out-Null
+            Invoke-WebRequest -Uri "$u/healthz" -UseBasicParsing -TimeoutSec 1 | Out-Null
             Start-Process $u
             return
         } catch { Start-Sleep -Seconds 1 }
@@ -108,5 +107,5 @@ Start-Job -ArgumentList $Url -ScriptBlock {
 # 127.0.0.1: only this computer can reach the app.
 # headless=true: skips Streamlit's first-run "enter your email" prompt, which
 #   would otherwise block start-up. No Streamlit usage telemetry.
-& $VPy -m streamlit run app/main.py --server.address=127.0.0.1 "--server.port=$Port" --server.headless=true --browser.gatherUsageStats=false
+& $VPy -m uvicorn web.server:app --host 127.0.0.1 --port $Port
 exit $LASTEXITCODE

@@ -7,8 +7,6 @@
 #
 # - The port is bound to 127.0.0.1 only: the app is reachable from this
 #   computer, not from other machines on the network.
-# - Feedback is written to ./app/feedback on this computer (a bind mount), so
-#   it survives restarts and is easy to find and email.
 # -----------------------------------------------------------------------------
 services:
   dv01:
@@ -16,6 +14,4 @@ services:
     image: swap-dv01-mvp:local
     ports:
       - "127.0.0.1:8501:8501"
-    volumes:
-      - ./app/feedback:/app/app/feedback
     restart: unless-stopped

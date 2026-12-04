@@ -1,7 +1,7 @@
 # Swap DV01 Tool – Tester Guide
 
 Thank you for testing this tool. This guide explains what it does, how to start
-it on your own computer, and how to send us your feedback. No programming
+it on your own computer, and how to tell us what you think. No programming
 knowledge is needed beyond copying one command into a terminal.
 
 ---
@@ -21,6 +21,11 @@ actually hedges with. All buckets are computed in a single pass using
 algorithmic differentiation (AAD), rather than by bumping each quote and
 repricing, which keeps large books fast. Results can be viewed as tables and
 charts and exported to Excel.
+
+The app has four tabs along the top: **Data** (pick a demo book or upload
+your CSVs), **Curves** (the tenors and zero rates of each curve built),
+**Valuation** (NPV per swap) and **Risk** (DV01 per quote, shown by trade, as a
+tenor ladder, as a heatmap or as a chart).
 
 ### What it supports (and what it does not)
 
@@ -43,7 +48,7 @@ Other limits to keep in mind:
   holidays your book needs in `holidays.csv` (see the templates).
 - Inputs the tool does not understand are **rejected with a message**, never
   silently guessed. If something you expected to work is rejected, that is
-  valuable feedback.
+  valuable feedback for us.
 - This is a test version. Please do not use its numbers for official risk
   reporting, limits or P&L.
 
@@ -55,11 +60,11 @@ Other limits to keep in mind:
   `http://localhost:8501`, but "localhost" means *this computer*: nothing is
   sent over the internet.
 - It is set up so other computers on your network cannot connect to it.
-- Streamlit's (the web framework's) anonymous usage statistics are switched off.
-- Nothing is uploaded anywhere. The only file the tool writes is your feedback
-  file (section 6), and it stays on your computer until **you** choose to send it.
-- The internet is needed **only once**, during the first start, to download the
-  required software packages. After that the tool works offline.
+- Nothing is uploaded anywhere, and the tool sends no usage statistics. Files
+  you "upload" go only to the tool running on your own computer.
+- The internet is needed during the first start, to download the required
+  software packages. After that the tool works offline (the page then uses
+  your system font instead of its web font).
 
 ---
 
@@ -106,7 +111,7 @@ docker compose up --build
 ```
 
 Then open **http://localhost:8501**. Stop with **Ctrl+C**, then
-`docker compose down`. Your feedback file is kept between runs.
+`docker compose down`.
 
 ---
 
@@ -130,8 +135,8 @@ carry the risk.
 
 ## 5. Then use your own book
 
-1. Copy the CSV templates from the `templates/` folder (the app may also offer
-   them for download).
+1. Copy the CSV templates from the `templates/` folder, or use **Download
+   blank templates** on the Data tab.
 2. Fill them in from your own system:
 
    | File | Contents |
@@ -149,21 +154,11 @@ carry the risk.
 
 ---
 
-## 6. Sending feedback
+## 6. Telling us what you think
 
-Use the feedback form in the app. Each submission is added to this file on
-your computer:
-
-```
-app/feedback/feedback.jsonl
-```
-
-(inside this folder; it is a plain text file you can open with any text editor
-to see exactly what it contains).
-
-**To send it back:** attach `app/feedback/feedback.jsonl` to an email to the
-person who sent you this tool. Please read it first and remove anything you
-are not allowed to share – the tool never sends it automatically.
+Email your comments, screenshots or the Excel download (**Download Excel**, top
+right) to the person who sent you this tool. Please remove anything you are not
+allowed to share first – the tool never sends anything by itself.
 
 ---
 
@@ -206,20 +201,16 @@ Open http://localhost:8501 yourself.
 Delete the `.venv` folder in this directory and start again; it will be
 rebuilt from scratch.
 
-**Docker on Linux: feedback cannot be saved**
-The container runs as an unprivileged user. Make the folder writable once:
-`mkdir -p app/feedback && chmod a+rwx app/feedback`. (Not needed on Mac or
-Windows with Docker Desktop.)
-
 **My file is rejected**
 Read the message – it names the file, row and column. Compare with the
 matching file in `templates/` and the demo books. If you believe the row is
-valid, tell us via the feedback form.
+valid, please tell us (section 6).
 
 ---
 
 ## For the technically curious
 
-- The engine is in `riskengine/` (Python + JAX). The app is in `app/`.
+- The engine is in `riskengine/` (Python + JAX). The web app is in `web/`
+  (`server.py` plus a plain HTML/JS page in `web/static/`).
 - `./run.sh --setup-only` (or `run.ps1 -SetupOnly`) prepares the environment
   without starting the app.

@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 # Files kept OUT of the Docker image build context.
-# Main goals: never bake local trade data or feedback into an image, and keep
+# Main goals: never bake local trade data into an image, and keep
 # the image small.
 # -----------------------------------------------------------------------------
 
@@ -14,9 +14,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Local data and tester feedback must never be copied into an image
+# Local data must never be copied into an image
 local_data/
-app/feedback/
 
 # Packaging files not needed inside the image
 Dockerfile
