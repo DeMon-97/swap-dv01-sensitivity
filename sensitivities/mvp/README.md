@@ -129,7 +129,8 @@ Then open **http://localhost:8501**. Stop with **Ctrl+C**, then
 
 One person (the **host**) runs the tool; everyone else only opens a link in
 their browser (Chrome, Edge or Safari, on Windows or Mac). They install
-nothing. Each person types a shared **access code** once; it lasts 12 hours.
+nothing. On the office network each person types a shared **access code**
+once; it lasts 12 hours. The HTTPS server (Option 2) is open by default.
 
 ### Option 1 – On your office network (quickest)
 
@@ -188,16 +189,22 @@ open. On the server:
 ```bash
 git clone https://github.com/DeMon-97/swap-dv01-sensitivity.git
 cd swap-dv01-sensitivity/sensitivities/mvp/deploy
-DOMAIN=risk.example.com APP_ACCESS_CODE=your-code docker compose up --build -d
+DOMAIN=risk.example.com docker compose up --build -d
 ```
 
-People then open `https://risk.example.com` and type the code. The HTTPS
-certificate is obtained and renewed automatically.
+People then open `https://risk.example.com` and use the tool straight away;
+there is no sign-in. The HTTPS certificate is obtained and renewed
+automatically.
+
+- **Anyone who can reach the address can use the tool.** Put the server where
+  only your team can reach it (office network, VPN, or a firewall rule
+  allowing only your office's addresses). To require a shared code instead,
+  add `APP_ACCESS_CODE=your-code` in front of the command.
 
 - Update to a new version: `git pull`, then run the same `docker compose up`
   line again.
-- Change the code: run the line again with the new code. Everyone is signed
-  out and needs the new code.
+- If you use a code, change it by running the line again with the new code.
+  Everyone is signed out and needs the new code.
 - Logs: `docker compose logs -f`. Stop: `docker compose down`.
 
 ### What happens to uploaded files on a shared copy
@@ -207,7 +214,8 @@ certificate is obtained and renewed automatically.
 - Results of the last 20 valuations are kept in memory for the Excel
   download, behind a random link only the person who ran them has. A restart
   clears them.
-- Anyone with the code can use the tool; there are no individual accounts.
+- There are no individual accounts: anyone with the code (or, on an open
+  server, anyone who can reach it) can use the tool.
 
 ---
 

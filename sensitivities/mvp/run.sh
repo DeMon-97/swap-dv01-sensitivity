@@ -130,7 +130,7 @@ fi
 say "Sharing on this network. Send people this link and code:"
 for ip in $ADDRS; do printf '      http://%s:%s\n' "$ip" "$PORT"; done
 [[ -z "${ADDRS// }" ]] && printf '      http://<this computer'"'"'s IP address>:%s\n' "$PORT"
-printf '      access code: %s   (any user name)\n' "$APP_ACCESS_CODE"
+printf '      access code: %s\n' "$APP_ACCESS_CODE"
 printf '   The app stops when this window is closed or this computer sleeps.\n'
 printf '   On a Mac, click Allow if asked to accept incoming network connections.\n'
 

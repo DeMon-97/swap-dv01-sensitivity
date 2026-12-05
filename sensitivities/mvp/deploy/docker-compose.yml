@@ -4,11 +4,13 @@
 # Needs: Docker on the server, a DNS name pointing at it, ports 80 and 443 open.
 # From this deploy/ folder on the server:
 #
-#   DOMAIN=risk.example.com APP_ACCESS_CODE=pick-a-code docker compose up --build -d
+#   DOMAIN=risk.example.com docker compose up --build -d
 #
 # Caddy gets and renews the HTTPS certificate for DOMAIN by itself. People open
-# https://DOMAIN and type any user name plus the access code. The app container
-# is not published on any port; only Caddy (80/443) is reachable.
+# https://DOMAIN directly: there is no sign-in, so anyone who can reach the
+# address can use the tool. To require a shared code, add
+# APP_ACCESS_CODE=pick-a-code in front of the command.
+# The app container is not published on any port; only Caddy (80/443) is reachable.
 # Stop: docker compose down      Logs: docker compose logs -f
 # -----------------------------------------------------------------------------
 services:
@@ -16,7 +18,7 @@ services:
     build: ..
     image: swap-dv01-mvp:local
     environment:
-      APP_ACCESS_CODE: "${APP_ACCESS_CODE:?Set APP_ACCESS_CODE: a shared server always needs an access code}"
+      APP_ACCESS_CODE: "${APP_ACCESS_CODE:-}"   # empty = open, no sign-in
     restart: unless-stopped
 
   caddy:

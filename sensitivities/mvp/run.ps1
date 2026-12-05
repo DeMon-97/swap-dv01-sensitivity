@@ -122,7 +122,7 @@ $Addrs = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
 Say 'Sharing on this network. Send people this link and code:'
 if ($Addrs.Count -eq 0) { Write-Host "      http://<this computer's IP address>:$Port" }
 foreach ($ip in $Addrs) { Write-Host "      http://${ip}:$Port" }
-Write-Host "      access code: $($env:APP_ACCESS_CODE)   (any user name)"
+Write-Host "      access code: $($env:APP_ACCESS_CODE)"
 Write-Host '   The app stops when this window is closed or this computer sleeps.'
 Write-Host '   If Windows Firewall asks, allow Python on Private networks.'
 & $VPy -m uvicorn web.server:app --host 0.0.0.0 --port $Port
