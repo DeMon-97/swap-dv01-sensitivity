@@ -1,0 +1,10 @@
+# HTTPS in front of the app. {$DOMAIN} comes from docker-compose.yml.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	reverse_proxy app:8501
+}

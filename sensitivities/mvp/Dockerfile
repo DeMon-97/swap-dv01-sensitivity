@@ -4,12 +4,13 @@
 # Build:  docker build -t swap-dv01-mvp .        (run from the mvp/ folder)
 # Run:    docker compose up
 #
+# Set APP_ACCESS_CODE to make browsers ask for an access code (see README.md).
 # The image contains only the app code and its Python dependencies. No trade
 # data is baked in; everything stays on the machine running the container.
 # -----------------------------------------------------------------------------
 FROM python:3.12-slim
 
-# Quieter, more predictable Python/pip behaviour; no Streamlit usage telemetry.
+# Quieter, more predictable Python/pip behaviour.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \

@@ -27,6 +27,13 @@ your CSVs), **Curves** (the tenors and zero rates of each curve built),
 **Valuation** (NPV per swap) and **Risk** (DV01 per quote, shown by trade, as a
 tenor ladder, as a heatmap or as a chart).
 
+On the Risk tab a **rate move** slider (from -100bp to +100bp) shows the change in
+value for a move of that size in each quote. The same AAD run also computes
+**convexity** (gamma), so each figure is N x DV01 + 1/2 x N^2 x gamma and
+moving the slider does not re-run the model. Each quote moves on its own; the
+effect of two quotes moving together (cross-gamma) is not included. The Excel
+download has a gamma_ladder_per_bp2 sheet next to the DV01 ladder.
+
 ### What it supports (and what it does not)
 
 | Supported | Not supported in this version |
@@ -65,6 +72,9 @@ Other limits to keep in mind:
 - The internet is needed during the first start, to download the required
   software packages. After that the tool works offline (the page then uses
   your system font instead of its web font).
+- This changes only if you choose to share one copy with your team (see
+  "Sharing one copy with your team" below): uploaded files then go to the
+  computer running that copy.
 
 ---
 
@@ -112,6 +122,92 @@ docker compose up --build
 
 Then open **http://localhost:8501**. Stop with **Ctrl+C**, then
 `docker compose down`.
+
+---
+
+## Sharing one copy with your team
+
+One person (the **host**) runs the tool; everyone else only opens a link in
+their browser (Chrome, Edge or Safari, on Windows or Mac). They install
+nothing. Each person types a shared **access code** once; it lasts 12 hours.
+
+### Option 1 – On your office network (quickest)
+
+The host starts the tool as in section 3, adding `--share`:
+
+**Mac:**
+
+```bash
+./run.sh --share
+```
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Share
+```
+
+The terminal prints what to send people, for example:
+
+```
+==> Sharing on this network. Send people this link and code:
+      http://192.168.31.212:8501
+      access code: k7pq-2mxa
+```
+
+- A new random code is made on every start. To keep the same one, set it
+  yourself: `APP_ACCESS_CODE=your-code ./run.sh --share` (Windows:
+  `$env:APP_ACCESS_CODE='your-code'` first).
+- The first time, macOS asks whether Python may *accept incoming network
+  connections*: click **Allow**. On Windows, allow Python on **Private
+  networks** when the firewall asks.
+- The tool is only available while the host's terminal is open and the
+  computer is on. A Mac is kept awake while it runs; plug it in.
+- People must be on the same network (office Wi-Fi, cable or VPN). Guest
+  Wi-Fi often blocks connections between computers; ask IT if the link does
+  not open.
+- Traffic is plain http, so use this only on a trusted office network.
+
+With Docker instead of Python (Mac or Windows):
+
+```bash
+MVP_BIND=0.0.0.0 APP_ACCESS_CODE=your-code docker compose up --build -d
+```
+
+Send `http://<host's IP address>:8501` and the code. Stop with
+`docker compose down`.
+
+### Option 2 – On a server with HTTPS (always on, works from anywhere)
+
+For a copy that stays up without anyone's laptop, use a small Linux server
+(a cloud VM or an office machine; about 2 CPUs and 4 GB memory is a
+reasonable start, an estimate rather than a measured minimum) with Docker
+installed, a web address (DNS name) pointing at it, and ports 80 and 443
+open. On the server:
+
+```bash
+git clone https://github.com/DeMon-97/swap-dv01-sensitivity.git
+cd swap-dv01-sensitivity/sensitivities/mvp/deploy
+DOMAIN=risk.example.com APP_ACCESS_CODE=your-code docker compose up --build -d
+```
+
+People then open `https://risk.example.com` and type the code. The HTTPS
+certificate is obtained and renewed automatically.
+
+- Update to a new version: `git pull`, then run the same `docker compose up`
+  line again.
+- Change the code: run the line again with the new code. Everyone is signed
+  out and needs the new code.
+- Logs: `docker compose logs -f`. Stop: `docker compose down`.
+
+### What happens to uploaded files on a shared copy
+
+- Files go to the host computer or server, are read for that one valuation,
+  and are not saved to disk.
+- Results of the last 20 valuations are kept in memory for the Excel
+  download, behind a random link only the person who ran them has. A restart
+  clears them.
+- Anyone with the code can use the tool; there are no individual accounts.
 
 ---
 

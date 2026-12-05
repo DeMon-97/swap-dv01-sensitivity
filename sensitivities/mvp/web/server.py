@@ -14,6 +14,9 @@ Endpoints
     GET  /api/templates          the blank CSV templates as a zip
     GET  /healthz                liveness for Docker
 
+Sharing with other computers
+    Set APP_ACCESS_CODE to require a shared access code (sign-in page; see access.py).
+
 Every run returns one JSON document with everything the four tabs need (see _payload).
 Starlette is used directly (FastAPI is not needed for five routes); it, uvicorn and
 python-multipart are the only web dependencies.
@@ -115,7 +118,8 @@ def _timing(res):
             ts.append(time.perf_counter() - t0)
     one = statistics.median(ts)
     n = res.n_quotes
-    return dict(aad_s=res.timings.get("dv01", 0.0), reprice_s=one, n_quotes=n,
+    return dict(aad_s=res.timings.get("dv01", 0.0), gamma_s=res.timings.get("gamma", 0.0),
+                reprice_s=one, n_quotes=n,
                 n_reprices=2 * n, bump_est_s=2 * n * one,
                 compile_s=res.timings.get("compile", 0.0), cache_hit=res.cache_hit,
                 total_s=res.timings.get("total", 0.0))
@@ -187,7 +191,8 @@ def _payload(res, book):
         trades=_trades(res, book),
         curves=_curves(res),
         quotes=keys,
-        dv01=[[_f(v) for v in row] for row in np.asarray(res._aad)],   # [trade][quote]
+        dv01=[[_f(v) for v in row] for row in np.asarray(res._aad)],   # [trade][quote], per 1bp
+        gamma=[[_f(v) for v in row] for row in np.asarray(res._gamma)], # [trade][quote], per bp^2
         timing=_timing(res),
         max_residual=res.max_residual)
 
@@ -273,3 +278,7 @@ app = Starlette(routes=[
     Route("/healthz", healthz),
     Mount("/static", StaticFiles(directory=STATIC), name="static"),
 ])
+
+if os.environ.get("APP_ACCESS_CODE", "").strip():
+    from web.access import AccessCode
+    app = AccessCode(app, os.environ["APP_ACCESS_CODE"].strip())

@@ -1,0 +1,38 @@
+# -----------------------------------------------------------------------------
+# Swap DV01 MVP - shared server with HTTPS (a cloud VM or an always-on office box).
+#
+# Needs: Docker on the server, a DNS name pointing at it, ports 80 and 443 open.
+# From this deploy/ folder on the server:
+#
+#   DOMAIN=risk.example.com APP_ACCESS_CODE=pick-a-code docker compose up --build -d
+#
+# Caddy gets and renews the HTTPS certificate for DOMAIN by itself. People open
+# https://DOMAIN and type any user name plus the access code. The app container
+# is not published on any port; only Caddy (80/443) is reachable.
+# Stop: docker compose down      Logs: docker compose logs -f
+# -----------------------------------------------------------------------------
+services:
+  app:
+    build: ..
+    image: swap-dv01-mvp:local
+    environment:
+      APP_ACCESS_CODE: "${APP_ACCESS_CODE:?Set APP_ACCESS_CODE: a shared server always needs an access code}"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN to the server's DNS name, e.g. risk.example.com}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data              # certificates; kept across restarts
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

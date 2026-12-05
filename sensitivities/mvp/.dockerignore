@@ -28,3 +28,9 @@ run.ps1
 .DS_Store
 .vscode/
 .idea/
+
+# Server deployment files
+deploy/
+
+# Old app folder: holds only local tester feedback now, never ship it
+app/

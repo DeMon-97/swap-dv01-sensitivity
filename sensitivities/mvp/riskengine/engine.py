@@ -84,6 +84,7 @@ class Engine:
         self.n_legs = 2 * len(trades)
         self.spot = np.array([t.spot for t in trades])
         self.solvers = {n: self._make_solver(n) for n in self.names}
+        self.solvers2 = {n: self._make_solver2(n) for n in self.names}   # for gamma only
         self.residual_norms = {}
         self.node_sizes = [len(c.keys) for c in mkt.curves.values()]
         self.pv_legs = jax.jit(self._pv_legs)
@@ -139,7 +140,59 @@ class Engine:
 
         solve.defvjp(fwd, bwd)
         solve.residual = residual
+        solve.newton = newton
         return solve
+
+    # ---- second order (convexity): same solve, implicit-function rule in FORWARD mode ----
+    def _make_solver2(self, name):
+        """Same Newton solve as _make_solver, but its derivative is given as a custom_jvp:
+
+            dz = -(dF/dz)^-1 (dF/dq dq + dF/dparents dparents)
+
+        A custom_vjp (used for DV01) can only be differentiated once in reverse mode; a
+        custom_jvp rule is itself written in JAX ops and calls the solver again for z, so
+        JAX can differentiate it a second time. That gives exact second derivatives of the
+        bootstrap (gamma) without ever differentiating through the Newton iterations."""
+        first = self.solvers[name]
+        residual, newton = first.residual, first.newton
+
+        @jax.custom_jvp
+        def solve2(qn, parents):
+            return newton(qn, parents)
+
+        @solve2.defjvp
+        def solve2_jvp(primals, tangents):
+            qn, parents = primals
+            dq, dp = tangents
+            z = solve2(qn, parents)                       # differentiable again (nested rule)
+            J = jax.jacfwd(residual)(z, qn, parents)
+            _, dF = jax.jvp(lambda q_, p_: residual(z, q_, p_), (qn, parents), (dq, dp))
+            return z, -jnp.linalg.solve(J, dF)
+
+        return solve2
+
+    def _npv2(self, q):
+        """Same NPV as _npv, built with the second-order-capable solvers."""
+        zs = {}
+        for n in self.names:
+            a, b, order = self.slices[n]
+            qn = q[a:b][order]
+            parents = tuple(zs[p] for p in self.mkt.curves[n].parents)
+            zs[n] = self.solvers2[n](qn, parents)
+        num, _ = eval_terms(self.trade_arr, self.Ts, [zs[n] for n in self.names], self.n_legs)
+        return num[0::2] - num[1::2] / self.spot
+
+    def gamma_diag(self, q):
+        """Bucketed gamma: d2 NPV / dq_i^2 for every trade and quote, per (1bp)^2.
+
+        One vectorised call: for each quote i, a forward-over-forward pass along e_i gives
+        the second derivative of every trade at once (vmap over the Q directions). Only the
+        diagonal is computed (each quote moved on its own), matching the bucketed DV01.
+        Returns (trades, quotes)."""
+        def second(e):
+            first = lambda q_: jax.jvp(self._npv2, (q_,), (e,))[1]
+            return jax.jvp(first, (q,), (e,))[1]
+        return jax.vmap(second)(jnp.eye(q.shape[0], dtype=q.dtype)).T * BP ** 2
 
     def _curves(self, q):
         """All curves' pillar zero rates, in build order (parents first)."""

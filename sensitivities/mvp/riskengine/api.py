@@ -22,6 +22,12 @@ Design notes
   * DV01 = curve-Jacobian AAD (dNPV/dz . dz/dq), the same maths as
     engine.aad_dv01_curve_jacobian, but jitted ONCE per cached engine (the engine function
     re-jits a new closure on every call). Units: NPV currency per +1bp in each quote.
+  * Gamma (convexity) = d2 NPV / dq_i^2 per (1bp)^2 for every trade and quote, from
+    engine.gamma_diag (forward-over-forward AD through the implicit-function rule), also
+    jitted once per cached engine. Change in value for a move of N bp in one quote:
+        dV ~= N * DV01 + 1/2 * N^2 * gamma
+    [ASSUMPTION] Each quote moves on its own (diagonal gamma); cross-gammas between two
+    quotes moving together are not computed.
   * Errors: anything raised while building or pricing is turned into a short sentence.
     No tracebacks reach the UI.
 """
@@ -193,6 +199,7 @@ class _Compiled:
             return Jz @ Jq * BP
 
         self.dv01 = dv01
+        self.gamma = jax.jit(engine.gamma_diag)              # (trades, quotes) per bp^2
         self.lock = threading.Lock()                         # one run per engine at a time
 
 
@@ -250,6 +257,7 @@ class Results:
     _compiled: object = None
     _q: object = None
     _aad: object = None
+    _gamma: object = None                         # (trades, quotes), NPV per (1bp)^2
 
     @property
     def n_trades(self):
@@ -342,6 +350,7 @@ def run_book(book: Book, skip_validation=False) -> Results:
             if not comp.compiled:                           # first call = trace + XLA compile
                 t0 = time.perf_counter()
                 eng.npv(qj).block_until_ready(); comp.dv01(qj).block_until_ready()
+                comp.gamma(qj).block_until_ready()
                 eng.curves(qj)
                 t_compile = time.perf_counter() - t0
                 comp.compiled = True
@@ -349,6 +358,8 @@ def run_book(book: Book, skip_validation=False) -> Results:
             t_npv = time.perf_counter() - t0
             t0 = time.perf_counter(); J = np.asarray(comp.dv01(qj).block_until_ready())
             t_dv01 = time.perf_counter() - t0
+            t0 = time.perf_counter(); G = np.asarray(comp.gamma(qj).block_until_ready())
+            t_gamma = time.perf_counter() - t0
             zs = [np.asarray(z) for z in eng.curves(qj)]
             resid = eng.max_residual(q)
         if not hit:
@@ -360,7 +371,7 @@ def run_book(book: Book, skip_validation=False) -> Results:
         res.error = _friendly(e, "price the book")
         return res
 
-    if not np.all(np.isfinite(npv)) or not np.all(np.isfinite(J)):
+    if not np.all(np.isfinite(npv)) or not np.all(np.isfinite(J)) or not np.all(np.isfinite(G)):
         res.error = ("The curves could not be built from these quotes (the bootstrap did not "
                      "converge). Check for rates in percent instead of decimals, or extreme values.")
         return res
@@ -393,10 +404,10 @@ def run_book(book: Book, skip_validation=False) -> Results:
 
     res.zero_pillars, res.zero_curve = _zero_tables(eng, zs)
     res.max_residual = max(resid.values()) if resid else None
-    res.timings = dict(build=t_build, compile=t_compile, npv=t_npv, dv01=t_dv01,
+    res.timings = dict(build=t_build, compile=t_compile, npv=t_npv, dv01=t_dv01, gamma=t_gamma,
                        total=time.perf_counter() - t_all)
     res.cache_hit = hit
-    res._compiled, res._q, res._aad = comp, q, J
+    res._compiled, res._q, res._aad, res._gamma = comp, q, J, G
     res.ok = True
     return res
 
@@ -466,6 +477,14 @@ def _export_tables(res: Results, accuracy=None):
     t["npv"] = res.npv
     t["dv01_ladder"] = res.ladder.reset_index()
     t["dv01_long"] = res.dv01
+    if res._gamma is not None:                     # same layout as dv01_ladder
+        g = res.ladder[[]].copy()
+        ids = list(res.npv["trade_id"])
+        for j, i in enumerate(ids):
+            g[i] = res._gamma[j]
+        for c in sorted(set(res.npv["currency"])):
+            g[f"Total {c}"] = g[[i for i, cc in zip(ids, res.npv["currency"]) if cc == c]].sum(axis=1)
+        t["gamma_ladder_per_bp2"] = g.reset_index()
     t["zero_rates"] = res.zero_pillars
     t["quotes"] = res.quotes
     if accuracy is not None:

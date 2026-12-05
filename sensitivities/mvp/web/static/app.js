@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 
 const state = {
   demos: [], demo: null, files: new Map(), res: null,
-  curve: 0, ccy: null, view: "trade", pick: "book",
+  curve: 0, ccy: null, view: "trade", pick: "book", bp: 1,
   sort: { npv: { key: null, dir: 1 }, trade: { key: "absdv01", dir: -1 } },
 };
 
@@ -66,9 +66,18 @@ $(".axis").addEventListener("keydown", (e) => {
 });
 
 /* ------------------------------------------------------------------ data tab */
+// When the app is shared behind an access code, an expired session answers 401:
+// go back to the sign-in page, then return here.
+function toSignin(resp) {
+  if (resp.status !== 401) return false;
+  location.href = "/signin?next=" + encodeURIComponent(location.pathname);
+  return true;
+}
 async function loadDemos() {
   try {
-    state.demos = await (await fetch("/api/demos")).json();
+    const resp = await fetch("/api/demos");
+    if (toSignin(resp)) return;
+    state.demos = await resp.json();
   } catch { state.demos = []; }
   const ul = $("#demos");
   ul.innerHTML = state.demos.map((d) => `
@@ -146,6 +155,7 @@ async function run(url, opts, label) {
   let r;
   try {
     const resp = await fetch(url, { method: "POST", ...opts });
+    if (toSignin(resp)) return;
     r = await resp.json();
   } catch (e) {
     r = { ok: false, error: "The app did not respond. Check that it is still running, then try again." };
@@ -313,13 +323,34 @@ function renderNpvTable() {
 $("#trade-filter").addEventListener("input", renderNpvTable);
 
 /* ---------------- risk */
+// Change in value when ONE quote moves by N bp, everything else fixed. Both terms come
+// from the single AAD run (DV01 per 1bp, gamma per 1bp^2), so the slider never calls
+// the server:  dV = N * DV01 + 1/2 * N^2 * gamma
 function riskData() {
-  const r = state.res, ccy = state.ccy;
+  const r = state.res, ccy = state.ccy, N = state.bp;
   const idx = r.trades.map((t, i) => (t.currency === ccy ? i : -1)).filter((i) => i >= 0);
   const qs = r.quotes.map((_, j) => j).filter((j) => idx.some((i) => Math.abs(r.dv01[i][j]) > 1e-9));
-  const total = qs.map((j) => idx.reduce((a, i) => a + r.dv01[i][j], 0));
-  return { r, ccy, idx, qs, total };
+  const lin = (i, j) => N * r.dv01[i][j];
+  const cvx = (i, j) => 0.5 * N * N * (r.gamma ? r.gamma[i][j] : 0);
+  const v = (i, j) => lin(i, j) + cvx(i, j);
+  const total = qs.map((j) => idx.reduce((a, i) => a + v(i, j), 0));
+  return { r, ccy, idx, qs, total, v, lin, cvx, N, mv: bpLabel(N) };
 }
+const bpLabel = (n) => (n > 0 ? "+" : n < 0 ? MINUS : "") + Math.abs(n) + "bp";
+const bpWords = (n) => `${n < 0 ? "falls" : "rises"} by ${Math.abs(n)} basis point${Math.abs(n) === 1 ? "" : "s"} (${(Math.abs(n) / 100).toFixed(2)}%)`;
+
+/* the rate-move slider (0 is skipped: it would show nothing) */
+const bpIn = $("#bp"), bpOut = $("#bp-out");
+function setBp(n, fromSlider) {
+  n = Math.max(-100, Math.min(100, Math.round(n))) || (state.bp > 0 ? -1 : 1);
+  state.bp = n;
+  if (!fromSlider || +bpIn.value !== n) bpIn.value = n;
+  bpOut.textContent = bpLabel(n);
+  $$("#bp-presets button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.bp === n)));
+  if (state.res) renderRiskBody();
+}
+bpIn.addEventListener("input", () => setBp(+bpIn.value, true));
+$$("#bp-presets button").forEach((b) => b.addEventListener("click", () => setBp(+b.dataset.bp)));
 function renderRisk() {
   const ccys = state.res.totals.map((t) => t.currency);
   $("#ccy-seg").innerHTML = ccys.map((c) => `<button role="radio" data-ccy="${esc(c)}" aria-checked="${c === state.ccy}">${esc(c)} trades</button>`).join("");
@@ -341,7 +372,7 @@ $("#trade-pick").addEventListener("change", (e) => { state.pick = e.target.value
 function renderRiskBody() {
   const d = riskData();
   $("#risk-lede").textContent =
-    `Change in value, in ${d.ccy}, if one market quote rises by 1 basis point (0.01%) and everything else stays the same. ` +
+    `Change in value, in ${d.ccy}, if one market quote ${bpWords(d.N)} and everything else stays the same. ` +
     `Positive means the position gains.`;
   const pick = $("#trade-pick");
   pick.hidden = state.view !== "chart";
@@ -357,25 +388,29 @@ const qlabel = (r, j) => `${r.quotes[j][0]} ${r.quotes[j][1]}`;
 
 function riskByTrade(d, body) {
   const rows = d.idx.map((i) => {
-    const v = d.qs.map((j) => d.r.dv01[i][j]);
+    const v = d.qs.map((j) => d.v(i, j));
     let k = 0; v.forEach((x, n) => { if (Math.abs(x) > Math.abs(v[k])) k = n; });
     const tot = v.reduce((a, b) => a + b, 0), t = d.r.trades[i];
+    const cx = d.qs.reduce((a, j) => a + d.cvx(i, j), 0);
     return { id: t.id, product: t.product, maturity: t.maturity, npv: t.npv, dv01: tot, absdv01: Math.abs(tot),
-             big: qlabel(d.r, d.qs[k]), bigv: v[k] };
+             cvx: cx, big: qlabel(d.r, d.qs[k]), bigv: v[k] };
   });
   const cols = [["id", "Trade", ""], ["product", "Product", ""], ["maturity", "Maturity", ""],
-    ["npv", "Value (NPV)", "num"], ["dv01", "DV01, all quotes +1bp", "num"],
+    ["npv", "Value (NPV)", "num"], ["dv01", `Change, each quote ${d.mv}`, "num"], ["cvx", "of which convexity", "num"],
     ["big", "Largest single exposure", ""], ["bigv", "Amount", "num"]];
   const s = state.sort.trade;
   const sorted = sortRows(rows, s);
-  const sumN = rows.reduce((a, x) => a + x.npv, 0), sumD = rows.reduce((a, x) => a + x.dv01, 0);
+  const sumN = rows.reduce((a, x) => a + x.npv, 0), sumD = rows.reduce((a, x) => a + x.dv01, 0),
+        sumC = rows.reduce((a, x) => a + x.cvx, 0);
   body.innerHTML = `<div class="table-wrap tall"><table class="grid" id="bytrade">
     <thead><tr>${headCells(cols, s.key === "absdv01" ? { key: "dv01", dir: -1 } : s)}</tr></thead>
     <tbody>${sorted.map((x) => `<tr><td class="strong">${esc(x.id)}</td><td>${esc(x.product)}</td><td>${x.maturity}</td>
       <td class="num ${sign(x.npv)}">${num(x.npv, 0)}</td><td class="num ${sign(x.dv01)}">${num(x.dv01)}</td>
-      <td>${esc(x.big)}</td><td class="num ${sign(x.bigv)}">${num(x.bigv)}</td></tr>`).join("")}</tbody>
+      <td class="num dim">${num(x.cvx)}</td><td>${esc(x.big)}</td><td class="num ${sign(x.bigv)}">${num(x.bigv)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td>All ${esc(d.ccy)} trades</td><td></td><td></td><td class="num ${sign(sumN)}">${num(sumN, 0)}</td>
-      <td class="num ${sign(sumD)}">${num(sumD)}</td><td></td><td></td></tr></tfoot></table></div>`;
+      <td class="num ${sign(sumD)}">${num(sumD)}</td><td class="num dim">${num(sumC)}</td><td></td><td></td></tr></tfoot></table></div>
+    <p class="note">"Change, each quote ${d.mv}" adds up the effect of moving each quote on its own. "Of which convexity" is the part that
+      ${d.N < 0 ? MINUS : ""}${Math.abs(d.N)}&nbsp;×&nbsp;DV01 alone would miss.</p>`;
   wireSort($("#bytrade"), s, () => renderRiskBody());
 }
 
@@ -396,10 +431,10 @@ function riskLadder(d, body) {
     <tbody>${groupByCurve(d).map((g) => `<tr class="group"><td class="sticky">${esc(g.curve)}</td><td colspan="${ids.length + 1}"></td></tr>` +
       g.rows.map(({ j, n }) => `<tr><td class="sticky strong">${esc(d.r.quotes[j][1])}</td>
         <td class="num strong ${sign(d.total[n])}">${num(d.total[n])}</td>
-        ${d.idx.map((i) => { const v = d.r.dv01[i][j]; return `<td class="num ${Math.abs(v) < 0.005 ? "dim" : sign(v)}">${Math.abs(v) < 0.005 ? "–" : num(v)}</td>`; }).join("")}
+        ${d.idx.map((i) => { const v = d.v(i, j); return `<td class="num ${Math.abs(v) < 0.005 ? "dim" : sign(v)}">${Math.abs(v) < 0.005 ? "–" : num(v)}</td>`; }).join("")}
       </tr>`).join("")).join("")}</tbody>
     <tfoot><tr><td class="sticky">Total</td><td class="num ${sign(sum(d.total))}">${num(sum(d.total))}</td>
-      ${d.idx.map((i) => { const v = d.qs.reduce((a, j) => a + d.r.dv01[i][j], 0); return `<td class="num ${sign(v)}">${num(v)}</td>`; }).join("")}</tr></tfoot>
+      ${d.idx.map((i) => { const v = d.qs.reduce((a, j) => a + d.v(i, j), 0); return `<td class="num ${sign(v)}">${num(v)}</td>`; }).join("")}</tr></tfoot>
   </table></div>`;
 }
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -419,35 +454,37 @@ function heatColor(v, max) {
 }
 function riskHeat(d, body) {
   const ids = d.idx.map((i) => d.r.trades[i].id);
-  const cells = []; d.idx.forEach((i) => d.qs.forEach((j) => cells.push(d.r.dv01[i][j])));
+  const cells = []; d.idx.forEach((i) => d.qs.forEach((j) => cells.push(d.v(i, j))));
   const mt = scaleMax(cells), mT = scaleMax(d.total);
   body.innerHTML = `<div class="table-wrap tall"><table class="grid heat" id="heat">
     <thead><tr><th class="sticky">Quote</th><th class="rot"><span>All ${esc(d.ccy)}</span></th>
       ${ids.map((x) => `<th class="rot"><span>${esc(x)}</span></th>`).join("")}</tr></thead>
     <tbody>${d.qs.map((j, n) => `<tr><td class="sticky">${esc(qlabel(d.r, j))}</td>
       <td class="cell wide" data-n="${n}" data-i="-1" style="background:${heatColor(d.total[n], mT)}"></td>
-      ${d.idx.map((i) => `<td class="cell" data-n="${n}" data-i="${i}" style="background:${heatColor(d.r.dv01[i][j], mt)}"></td>`).join("")}
+      ${d.idx.map((i) => `<td class="cell" data-n="${n}" data-i="${i}" style="background:${heatColor(d.v(i, j), mt)}"></td>`).join("")}
     </tr>`).join("")}</tbody></table></div>
     <div class="legend"><span>Loses value</span><span class="ramp"></span><span>Gains value</span>
-      <span>, for +1bp. Darker is larger. Hover a cell for the amount.</span></div>`;
+      <span>, for ${d.mv} in one quote. Darker is larger. Hover a cell for the amount.</span></div>`;
   $("#heat").addEventListener("mousemove", (e) => {
     const td = e.target.closest("td.cell"); if (!td) { hideTip(); return; }
     const n = +td.dataset.n, i = +td.dataset.i, j = d.qs[n];
-    const v = i < 0 ? d.total[n] : d.r.dv01[i][j];
-    showTip(e, `<b>${esc(i < 0 ? "All " + d.ccy + " trades" : d.r.trades[i].id)}</b><br>${esc(qlabel(d.r, j))} +1bp<br>${d.ccy} ${num(v)}`);
+    const ii = i < 0 ? d.idx : [i];
+    const L = ii.reduce((a, t) => a + d.lin(t, j), 0), C = ii.reduce((a, t) => a + d.cvx(t, j), 0);
+    showTip(e, `<b>${esc(i < 0 ? "All " + d.ccy + " trades" : d.r.trades[i].id)}</b><br>${esc(qlabel(d.r, j))} ${d.mv}<br>${tipAmount(d, L, C)}`);
   });
   $("#heat").addEventListener("mouseleave", hideTip);
 }
 
 function riskChart(d, body) {
-  const vals = d.qs.map((j, n) => (state.pick === "book" ? d.total[n] : d.r.dv01[+state.pick][j]));
+  const ii = state.pick === "book" ? d.idx : [+state.pick];
+  const vals = d.qs.map((j, n) => (state.pick === "book" ? d.total[n] : d.v(+state.pick, j)));
   const W = Math.max(340, body.clientWidth || 900);
   const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
   const yt = niceTicks(lo, hi, 5), y0 = Math.min(yt[0], lo), y1 = Math.max(yt[yt.length - 1], hi);
   const groups = groupByCurve(d), gap = 14;
   const slot0 = (W - 82 - gap * (groups.length - 1)) / vals.length;
   const rot = slot0 < 34;                         // narrow bars: tenor labels turned 60 degrees
-  const H = rot ? 380 : 340, m = { l: 70, r: 12, t: 14, b: rot ? 92 : 62 };
+  const H = rot ? 380 : 340, m = { l: Math.max(56, 16 + 7.4 * Math.max(...yt.map((v) => num(v, 0).length))), r: 12, t: 14, b: rot ? 92 : 62 };
   const n = vals.length, slot = (W - m.l - m.r - gap * (groups.length - 1)) / n;
   const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0 || 1)) * (H - m.t - m.b);
   const bw = Math.max(2, Math.min(28, slot - 2));
@@ -470,15 +507,20 @@ function riskChart(d, body) {
     ${yt.map((v) => `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/>
       <text class="lbl" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${num(v, 0)}</text>`).join("")}
     ${seps}<line class="zero" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/>${bars}${labels}</svg></div>
-    <p class="note">Bars show the ${esc(d.ccy)} change for +1bp in each quote${slot < 9 ? ". Hover a bar for its tenor" : ""}.</p>`;
+    <p class="note">Bars show the ${esc(d.ccy)} change for ${d.mv} in each quote${slot < 9 ? ". Hover a bar for its tenor" : ""}.</p>`;
   const svg = $("svg", body);
   svg.addEventListener("mousemove", (e) => {
     const b = e.target.closest(".bar"); $$(".bar", svg).forEach((x) => x.classList.toggle("on", x === b));
     if (!b) { hideTip(); return; }
     const k = +b.dataset.k;
-    showTip(e, `<b>${esc(qlabel(d.r, d.qs[k]))}</b> +1bp<br>${d.ccy} ${num(vals[k])}`);
+    const j = d.qs[k], L = ii.reduce((a, t) => a + d.lin(t, j), 0), C = ii.reduce((a, t) => a + d.cvx(t, j), 0);
+    showTip(e, `<b>${esc(qlabel(d.r, j))}</b> ${d.mv}<br>${tipAmount(d, L, C)}`);
   });
   svg.addEventListener("mouseleave", () => { hideTip(); $$(".bar", svg).forEach((x) => x.classList.remove("on")); });
+}
+
+function tipAmount(d, L, C) {
+  return `${d.ccy} <b>${num(L + C)}</b><br><span class="tip-dim">${d.N < 0 ? MINUS : ""}${Math.abs(d.N)} × DV01: ${num(L)}<br>Convexity: ${num(C)}</span>`;
 }
 
 /* ---------------- AAD proof note */
@@ -492,6 +534,8 @@ function renderProof() {
       came from one adjoint (AAD) pass in <b>${secs(t.aad_s)}</b>. Bump-and-reprice would need ${nf0.format(t.n_reprices)} full revaluations:
       about <b>${secs(t.bump_est_s)}</b>, estimated from one revaluation timed at ${secs(t.reprice_s)}.
       That makes AAD roughly <b>${x >= 10 ? nf0.format(x) : x.toFixed(1)}× faster</b> here.
+      Convexity (gamma) for every trade and quote took a further ${secs(t.gamma_s)} in the same run,
+      so the rate slider recalculates nothing: each figure is N × DV01 + ½ × N² × gamma.
       ${t.compile_s > 0 ? `The first run of this book layout also included a one-off ${secs(t.compile_s)} setup.` : ""}</p>
     <div class="bars" aria-hidden="true">
       <span>AAD</span><span class="b b-aad" style="width:${w(t.aad_s)}%"></span>

@@ -210,6 +210,26 @@ main { padding-top: 32px; padding-bottom: 56px; }
 .seg button:last-child { border-right: 0; }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-checked="true"] { background: var(--band); color: #fff; }
+/* rate-move slider: readout, track with a bp scale, quick presets */
+.move {
+  display: grid; grid-template-columns: auto auto minmax(220px, 1fr) auto; gap: 6px 18px; align-items: center;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m);
+  padding: 14px 18px; margin-bottom: 18px;
+}
+.move-label { font-weight: 600; font-size: 14px; }
+.move-out { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; min-width: 3.6em; color: var(--band); }
+.move-track { display: flex; flex-direction: column; gap: 2px; }
+.move-track input { width: 100%; accent-color: var(--band); margin: 0; }
+.move-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 0 2px; }
+.move-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.move-presets button {
+  appearance: none; font: 500 13px var(--font); color: var(--muted); background: none; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: var(--radius-s); padding: 5px 9px;
+}
+.move-presets button:hover { color: var(--ink); border-color: #a8b5b2; }
+.move-presets button[aria-pressed="true"] { background: var(--band); border-color: var(--band); color: #fff; }
+.tip-dim { color: #b9c4cc; }
+
 .heat td.cell { padding: 0; width: 22px; min-width: 22px; height: 22px; border: 1px solid var(--surface); }
 .heat td.cell.wide { width: 64px; min-width: 64px; }
 .heat th.rot { height: 96px; vertical-align: bottom; padding: 4px 0; }
@@ -247,6 +267,8 @@ main { padding-top: 32px; padding-bottom: 56px; }
   .curve-list { display: flex; overflow-x: auto; border-top: 0; gap: 8px; }
   .curve-list li button { border: 1px solid var(--rule); border-radius: var(--radius-s); white-space: nowrap; }
   .filecheck { grid-template-columns: 1fr; }
+  .move { grid-template-columns: auto 1fr; }
+  .move-track, .move-presets { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation-duration: .001s !important; }

@@ -1,17 +1,23 @@
 # -----------------------------------------------------------------------------
 # Swap DV01 MVP - Docker Compose (optional way to run; see README.md).
 #
-# Start:  docker compose up --build      (from the mvp/ folder)
-# Open:   http://localhost:8501
-# Stop:   Ctrl+C, then  docker compose down
+# This computer only:
+#   docker compose up --build                 then open http://localhost:8501
 #
-# - The port is bound to 127.0.0.1 only: the app is reachable from this
-#   computer, not from other machines on the network.
+# Shared with other computers on the same network (behind an access code):
+#   MVP_BIND=0.0.0.0 APP_ACCESS_CODE=pick-a-code docker compose up --build -d
+#   then send people  http://<this computer's IP address>:8501  and the code
+#
+# Stop:  docker compose down
+# For a cloud server with HTTPS, use deploy/docker-compose.yml instead.
 # -----------------------------------------------------------------------------
 services:
   dv01:
     build: .
     image: swap-dv01-mvp:local
     ports:
-      - "127.0.0.1:8501:8501"
+      # 127.0.0.1 (default) = this computer only; 0.0.0.0 = the whole network
+      - "${MVP_BIND:-127.0.0.1}:${MVP_PORT:-8501}:8501"
+    environment:
+      APP_ACCESS_CODE: "${APP_ACCESS_CODE:-}"    # empty = no access code
     restart: unless-stopped

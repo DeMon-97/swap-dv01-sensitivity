@@ -115,6 +115,25 @@ def test_exports():
     assert "npv.csv" in z.namelist()
 
 
+def test_gamma_matches_full_revaluation():
+    """N*DV01 + 1/2*N^2*gamma (all from the one AAD run) matches a full revaluation of a
+    25bp move in each quote, and is much closer to it than N*DV01 alone."""
+    import jax.numpy as jnp
+    res = api.run_book(_fixture())
+    assert res.ok, res.error
+    eng, q = res._compiled.engine, np.asarray(res._q, float)
+    base = np.asarray(eng.npv(jnp.asarray(q)))
+    n = 25
+    for i in range(len(q)):
+        qb = q.copy(); qb[i] += n * 1e-4
+        exact = np.asarray(eng.npv(jnp.asarray(qb))) - base
+        lin = n * res._aad[:, i]
+        quad = lin + 0.5 * n * n * res._gamma[:, i]
+        scale = max(np.abs(exact).max(), 1.0)
+        assert np.abs(quad - exact).max() <= 1e-4 * scale, (i, quad, exact)
+        assert np.abs(quad - exact).max() <= np.abs(lin - exact).max() + 1e-6 * scale
+
+
 def test_demo_books_if_present():
     """Every demo book (built by the demo-data session) runs and passes the accuracy check."""
     demos = sorted(d for d in glob.glob(os.path.join(MVP, "demo_data", "*")) if os.path.isdir(d))

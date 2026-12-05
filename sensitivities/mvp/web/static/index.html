@@ -42,7 +42,7 @@
 
       <div class="col">
         <h2 class="h2">Your files</h2>
-        <p class="note">Drop the CSV files from your templates. Files stay on this computer.</p>
+        <p class="note">Drop the CSV files from your templates. They are used for this valuation only and are not saved.</p>
         <label class="drop" id="drop">
           <input type="file" id="file" accept=".csv,text/csv" multiple>
           <span class="drop-main">Drop CSV files here</span>
@@ -89,6 +89,23 @@
   <section class="panel" id="tab-risk" role="tabpanel" hidden>
     <h1 class="title">Sensitivity to market moves</h1>
     <p class="lede" id="risk-lede"></p>
+    <div class="move">
+      <label class="move-label" for="bp">Rate move</label>
+      <output class="move-out" id="bp-out" for="bp">+1bp</output>
+      <div class="move-track">
+        <input type="range" id="bp" min="-100" max="100" step="1" value="1" list="bp-ticks">
+        <datalist id="bp-ticks"><option value="-100"></option><option value="-50"></option><option value="0"></option><option value="50"></option><option value="100"></option></datalist>
+        <div class="move-scale" aria-hidden="true"><span>−100</span><span>−50</span><span>0</span><span>+50</span><span>+100</span></div>
+      </div>
+      <div class="move-presets" id="bp-presets" aria-label="Common moves">
+        <button data-bp="-25" aria-pressed="false">−25</button>
+        <button data-bp="-5" aria-pressed="false">−5</button>
+        <button data-bp="1" aria-pressed="true">+1</button>
+        <button data-bp="5" aria-pressed="false">+5</button>
+        <button data-bp="25" aria-pressed="false">+25</button>
+        <button data-bp="100" aria-pressed="false">+100</button>
+      </div>
+    </div>
     <div class="toolbar">
       <div class="seg" id="ccy-seg" role="radiogroup" aria-label="Currency"></div>
       <div class="seg" id="view-seg" role="radiogroup" aria-label="View">
