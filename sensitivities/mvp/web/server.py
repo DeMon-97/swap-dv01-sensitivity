@@ -23,6 +23,7 @@ python-multipart are the only web dependencies.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import re
@@ -35,7 +36,7 @@ from collections import OrderedDict
 
 import numpy as np
 from starlette.applications import Starlette
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -205,9 +206,22 @@ def _run(book):
 # ======================================================================================
 # Routes
 # ======================================================================================
+def _asset_version():
+    """Short hash of app.css + app.js, added to their links in index.html so a browser
+    never keeps an old copy after an update (they are otherwise cached by heuristics)."""
+    h = hashlib.sha1()
+    for f in ("app.css", "app.js"):
+        with open(os.path.join(STATIC, f), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:10]
+
+
 async def index(request):
-    return FileResponse(os.path.join(STATIC, "index.html"),
-                        headers={"Cache-Control": "no-cache"})
+    with open(os.path.join(STATIC, "index.html"), encoding="utf-8") as fh:
+        page = fh.read()
+    v = _asset_version()
+    page = page.replace('/static/app.css"', f'/static/app.css?v={v}"').replace('/static/app.js"', f'/static/app.js?v={v}"')
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 async def demos(request):

@@ -114,12 +114,23 @@ def _page(nxt, error):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in - Swap Risk Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {{ --band:#12304a; --page:#f3f5f4; --ink:#17202b; --muted:#5b6670; --rule:#d5dcda; --neg:#b5483b; --focus:#2f7dd1; }}
+  :root {{ --band:#12304a; --band-dim:#8fa6b8; --page:#f3f5f4; --ink:#17202b; --muted:#5b6670; --rule:#d5dcda;
+           --neg:#b5483b; --focus:#2f7dd1; --font:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }}
   * {{ box-sizing: border-box; }}
   body {{ margin:0; min-height:100vh; background:var(--page); color:var(--ink);
-         font:400 15px/1.5 "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }}
-  header {{ background:var(--band); color:#e8eef3; padding:18px 24px; font-weight:600; font-size:17px; }}
+         font:400 15px/1.5 var(--font); }}
+  header {{ background:var(--band); color:#e8eef3; padding:18px 24px 0; }}
+  .inner {{ max-width:1192px; margin:0 auto; }}
+  .brand {{ font-weight:700; font-size:19px; letter-spacing:-0.01em; }}
+  .sub {{ color:var(--band-dim); font-size:13.5px; margin-top:2px; }}
+  /* the same axis as the app's tabs, with one raised tick: you are at the door */
+  .axis {{ position:relative; height:34px; margin-top:16px; }}
+  .axis::before {{ content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:#3d5a72; }}
+  .axis::after {{ content:""; position:absolute; left:0; bottom:0; width:3px; height:100%; background:#6fd0c4; }}
   main {{ max-width:400px; margin:72px auto; padding:0 16px; }}
   h1 {{ font-size:24px; margin:0 0 6px; letter-spacing:-0.01em; }}
   p {{ color:var(--muted); margin:0 0 22px; }}
@@ -127,11 +138,17 @@ def _page(nxt, error):
   input {{ width:100%; font:inherit; font-size:17px; padding:10px 12px; border:1px solid var(--rule);
           border-radius:4px; background:#fff; color:var(--ink); letter-spacing:0.04em; }}
   input:focus-visible, button:focus-visible {{ outline:2px solid var(--focus); outline-offset:2px; }}
-  button {{ margin-top:16px; width:100%; font:600 15px inherit; font-family:inherit; padding:11px 18px;
+  button {{ margin-top:16px; width:100%; font:600 15px var(--font); padding:11px 18px;
            border:0; border-radius:4px; background:var(--band); color:#fff; cursor:pointer; }}
+  button:hover {{ background:#0b2235; }}
+  @media (max-width:480px) {{ header {{ padding:16px 16px 0; }} main {{ margin-top:48px; }} }}
   .err {{ color:var(--neg); font-weight:500; margin:12px 0 0; }}
 </style></head>
-<body><header>Swap Risk Workbench</header>
+<body><header><div class="inner">
+  <div class="brand">Swap Risk Workbench</div>
+  <div class="sub">Value a swap book and see its rate risk</div>
+  <div class="axis" aria-hidden="true"></div>
+</div></header>
 <main>
   <h1>Enter the access code</h1>
   <p>You should have received it with the link to this page.</p>

@@ -20,9 +20,9 @@
   </div>
   <nav class="axis" role="tablist" aria-label="Sections">
     <button role="tab" class="tick" data-tab="data" aria-selected="true">Data</button>
-    <button role="tab" class="tick" data-tab="curves" aria-selected="false" disabled>Curves</button>
-    <button role="tab" class="tick" data-tab="valuation" aria-selected="false" disabled>Valuation</button>
-    <button role="tab" class="tick" data-tab="risk" aria-selected="false" disabled>Risk</button>
+    <button role="tab" class="tick" data-tab="curves" aria-selected="false" disabled title="Value a book first">Curves</button>
+    <button role="tab" class="tick" data-tab="valuation" aria-selected="false" disabled title="Value a book first">Valuation</button>
+    <button role="tab" class="tick" data-tab="risk" aria-selected="false" disabled title="Value a book first">Risk</button>
   </nav>
 </header>
 
@@ -93,9 +93,8 @@
       <label class="move-label" for="bp">Rate move</label>
       <output class="move-out" id="bp-out" for="bp">+1bp</output>
       <div class="move-track">
-        <input type="range" id="bp" min="-100" max="100" step="1" value="1" list="bp-ticks">
-        <datalist id="bp-ticks"><option value="-100"></option><option value="-50"></option><option value="0"></option><option value="50"></option><option value="100"></option></datalist>
-        <div class="move-scale" aria-hidden="true"><span>−100</span><span>−50</span><span>0</span><span>+50</span><span>+100</span></div>
+        <input type="range" id="bp" min="-100" max="100" step="1" value="1" aria-valuetext="+1 basis point">
+        <div class="move-scale" aria-hidden="true"><span style="--p:0">−100</span><span style="--p:.25">−50</span><span class="zero" style="--p:.5">0</span><span style="--p:.75">+50</span><span style="--p:1">+100</span></div>
       </div>
       <div class="move-presets" id="bp-presets" aria-label="Common moves">
         <button data-bp="-25" aria-pressed="false">−25</button>

@@ -92,12 +92,15 @@ async function loadDemos() {
       $$(".demo", ul).forEach((x) => x.setAttribute("aria-selected", String(x === li)));
       $("#run-demo").disabled = false;
     };
+    li._pick = pick;
     li.addEventListener("click", pick);
     li.addEventListener("dblclick", () => { pick(); runDemo(); });
     li.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); if (e.key === "Enter") runDemo(); }
     });
   });
+  const first = $(".demo", ul);
+  if (first && !state.demo) first._pick();
 }
 
 const FILES = [
@@ -113,7 +116,7 @@ function renderFileCheck() {
   const have = new Set([...state.files.keys()].map(fileKey));
   $("#filecheck").innerHTML = FILES.map(([k, f, req]) => {
     const ok = have.has(k);
-    const cls = ok ? "have" : req ? "miss" : "opt";
+    const cls = ok ? "have" : !req ? "opt" : state.files.size ? "miss" : "todo";
     return `<li class="${cls}"><span class="mark">${ok ? "✓" : req ? "–" : ""}</span>
       <span>${f}${req ? "" : " <span class='dim'>(optional)</span>"}</span></li>`;
   }).join("");
@@ -346,9 +349,19 @@ function setBp(n, fromSlider) {
   state.bp = n;
   if (!fromSlider || +bpIn.value !== n) bpIn.value = n;
   bpOut.textContent = bpLabel(n);
+  paintBp(n);
   $$("#bp-presets button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.bp === n)));
   if (state.res) renderRiskBody();
 }
+function paintBp(n) {
+  // filled part of the track runs from 0 to the move, in % of the input width
+  // (the thumb centre travels over width minus one thumb, hence the 9px correction)
+  const at = (v) => `calc(9px + (100% - 18px) * ${(v + 100) / 200})`;
+  bpIn.style.setProperty("--lo", at(Math.min(0, n)));
+  bpIn.style.setProperty("--hi", at(Math.max(0, n)));
+  bpIn.setAttribute("aria-valuetext", `${n > 0 ? "+" : n < 0 ? "minus " : ""}${Math.abs(n)} basis point${Math.abs(n) === 1 ? "" : "s"}`);
+}
+paintBp(state.bp);
 bpIn.addEventListener("input", () => setBp(+bpIn.value, true));
 $$("#bp-presets button").forEach((b) => b.addEventListener("click", () => setBp(+b.dataset.bp)));
 function renderRisk() {
@@ -528,7 +541,7 @@ function renderProof() {
   const t = state.res.timing, r = state.res;
   const nT = r.trades.length, nQ = t.n_quotes;
   const x = t.bump_est_s / Math.max(t.aad_s, 1e-9);
-  const w = (s) => Math.max(1, (100 * s) / Math.max(t.bump_est_s, t.aad_s)).toFixed(1);
+  const w = (s) => Math.max(1, (78 * s) / Math.max(t.bump_est_s, t.aad_s)).toFixed(1);  // leave room for the time label
   $("#proof").innerHTML = `
     <p><b>How the risk was calculated.</b> All ${nf0.format(nT * nQ)} sensitivities (${nT} trade${nT > 1 ? "s" : ""} × ${nQ} quotes)
       came from one adjoint (AAD) pass in <b>${secs(t.aad_s)}</b>. Bump-and-reprice would need ${nf0.format(t.n_reprices)} full revaluations:
@@ -538,8 +551,8 @@ function renderProof() {
       so the rate slider recalculates nothing: each figure is N × DV01 + ½ × N² × gamma.
       ${t.compile_s > 0 ? `The first run of this book layout also included a one-off ${secs(t.compile_s)} setup.` : ""}</p>
     <div class="bars" aria-hidden="true">
-      <span>AAD</span><span class="b b-aad" style="width:${w(t.aad_s)}%"></span>
-      <span>Bump (estimate)</span><span class="b b-bump" style="width:${w(t.bump_est_s)}%"></span>
+      <span>AAD</span><span class="bar-row"><span class="b b-aad" style="width:${w(t.aad_s)}%"></span><span class="t">${secs(t.aad_s)}</span></span>
+      <span>Bump (estimate)</span><span class="bar-row"><span class="b b-bump" style="width:${w(t.bump_est_s)}%"></span><span class="t">${secs(t.bump_est_s)}</span></span>
     </div>`;
 }
 
